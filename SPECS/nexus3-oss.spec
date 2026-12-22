@@ -16,7 +16,7 @@
 Summary: Sonatype Nexus Repository manages software "artifacts" and repositories for them
 Name: nexus3
 # Remember to adjust the version at Source0 as well. This is required for Open Build Service download_files service
-Version: 3.98.1-01
+Version: 3.98.1.01
 Release: 1%{?dist}
 # This is a hack, since Nexus versions are N.N.N-NN, we cannot use hyphen inside Version tag
 # and we need to adapt to Fedora/SUSE guidelines
@@ -24,7 +24,7 @@ Release: 1%{?dist}
 License: EPL-2.0
 Group: Development/Tools/Other
 URL: http://nexus.sonatype.org/
-Source0: https://download.sonatype.com/nexus/3/nexus-3.98.1-01-unix.tar.gz
+Source0: https://download.sonatype.com/nexus/3/nexus-3.98.1-01-linux-x86_64.tar.gz
 Source1: %{name}.service
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 Requires(pre): /usr/sbin/useradd, /usr/bin/getent
@@ -51,7 +51,7 @@ https://github.com/sonatype/nexus-public/archive/refs/tags/release-%{nversion}.t
 %install
 rm -rf $RPM_BUILD_ROOT
 mkdir -p $RPM_BUILD_ROOT/usr/share/%{name}
-mv * .install4j $RPM_BUILD_ROOT/usr/share/%{name}
+mv * $RPM_BUILD_ROOT/usr/share/%{name}
 rm -rf $RPM_BUILD_ROOT/usr/share/%{name}/data
 
 %{__mkdir} -p %{buildroot}%{_unitdir}
@@ -79,12 +79,12 @@ sed -i -e 's/<File>${karaf.data}\/log\/request.log<\/File>/<File>\/var\/log\/%{n
 sed -i -e '/<Set name="selectorPriorityDelta"><Property name="jetty.http.selectorPriorityDelta" default="0"\/><\/Set>/d' $RPM_BUILD_ROOT/usr/share/%{name}/etc/jetty/jetty-http.xml
 sed -i -e '/<Set name="selectorPriorityDelta"><Property name="jetty.http.selectorPriorityDelta" default="0"\/><\/Set>/d' $RPM_BUILD_ROOT/usr/share/%{name}/etc/jetty/jetty-https.xml
 
-# Check if Java 17 is the default version, as it is what Nexus expects
+# Check if Java 25 is the default version, as it is what Nexus expects
 JAVA_MAJOR_VERSION=$(java -version 2>&1 | head -n 1 | cut -d'"' -f2 | cut -d'.' -f1)
-if [ "${JAVA_MAJOR_VERSION}" != "17" ]; then
-  echo "WARNING! Default java version does not seem to be 17!"
+if [ "${JAVA_MAJOR_VERSION}" != "25" ]; then
+  echo "WARNING! Default java version does not seem to be 25!"
   echo "Keep in mind that Nexus3 is only compatible with Java 17 at the moment!"
-  echo "Tip: Check if 17 is installed and use (as root):"
+  echo "Tip: Check if 25 is installed and use (as root):"
   echo "update-alternatives --config java"
   echo "to adjust the default version to be used"
 fi
@@ -133,7 +133,6 @@ rm -rf $RPM_BUILD_ROOT
 %dir /usr/share/%{name}/etc
 %config(noreplace) /usr/share/%{name}/etc/*
 %doc /usr/share/%{name}/*.txt
-/usr/share/%{name}/.install4j
 /usr/share/%{name}/bin
 /usr/share/%{name}/deploy
 /usr/share/%{name}/lib
