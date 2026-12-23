@@ -28,6 +28,7 @@ Source0: https://download.sonatype.com/nexus/3/nexus-3.98.1-01-linux-x86_64.tar.
 Source1: %{name}.service
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 Requires(pre): /usr/sbin/useradd, /usr/bin/getent
+BuildRequires: %{java_package}
 Requires: %{java_package}
 Requires: systemd
 AutoReqProv: no
@@ -66,18 +67,10 @@ sed -i -e 's/-Dkaraf.data=.*/-Dkaraf.data=\/var\/lib\/%{name}\//' $RPM_BUILD_ROO
 sed -i -e 's/-Djava.io.tmpdir=.*/-Djava.io.tmpdir=\/var\/lib\/%{name}\/tmp\//' $RPM_BUILD_ROOT/usr/share/%{name}/bin/nexus.vmoptions
 mkdir -p $RPM_BUILD_ROOT/var/lib/%{name}
 
-# Patch user
-sed -i -e 's/#run_as_user=.*/run_as_user=%{name}/' $RPM_BUILD_ROOT/usr/share/%{name}/bin/nexus.rc
-
 # patch logfiles
 mkdir -p $RPM_BUILD_ROOT/var/log/%{name}
-sed -i -e 's/karaf.bootstrap.log=.*/karaf.bootstrap.log=\/var\/log\/%{name}\/karaf.log/' $RPM_BUILD_ROOT/usr/share/%{name}/etc/karaf/custom.properties
-sed -i -e 's/<File>${karaf.data}\/log\/nexus.log<\/File>/<File>\/var\/log\/%{name}\/%{name}.log<\/File>/' $RPM_BUILD_ROOT/usr/share/%{name}/etc/logback/logback.xml
-sed -i -e 's/<File>${karaf.data}\/log\/request.log<\/File>/<File>\/var\/log\/%{name}\/request.log<\/File>/' $RPM_BUILD_ROOT/usr/share/%{name}/etc/logback/logback-access.xml
-
-# Support Jetty upgrade from 9.3 to 9.4
-sed -i -e '/<Set name="selectorPriorityDelta"><Property name="jetty.http.selectorPriorityDelta" default="0"\/><\/Set>/d' $RPM_BUILD_ROOT/usr/share/%{name}/etc/jetty/jetty-http.xml
-sed -i -e '/<Set name="selectorPriorityDelta"><Property name="jetty.http.selectorPriorityDelta" default="0"\/><\/Set>/d' $RPM_BUILD_ROOT/usr/share/%{name}/etc/jetty/jetty-https.xml
+sed -i -e 's/<File>${karaf.data}\/log\/nexus.log<\/File>/<File>\/var\/log\/%{name}\/%{name}.log<\/File>/g' $RPM_BUILD_ROOT/usr/share/%{name}/etc/logback/logback.xml
+sed -i -e 's/<File>${karaf.data}\/log\//<File>\/var\/log\/%{name}\//g' $RPM_BUILD_ROOT/usr/share/%{name}/etc/logback/logback.xml
 
 # Check if Java 25 is the default version, as it is what Nexus expects
 JAVA_MAJOR_VERSION=$(java -version 2>&1 | head -n 1 | cut -d'"' -f2 | cut -d'.' -f1)
@@ -135,10 +128,7 @@ rm -rf $RPM_BUILD_ROOT
 %doc /usr/share/%{name}/*.txt
 /usr/share/%{name}/bin
 /usr/share/%{name}/deploy
-/usr/share/%{name}/lib
-/usr/share/%{name}/public
-/usr/share/%{name}/system
-/usr/share/%{name}/replicator/
+/usr/share/%{name}/jdk
 %attr(-,%{name},%{name}) /var/lib/%{name}
 %attr(-,%{name},%{name}) /var/log/%{name}
 %{_unitdir}/%{name}.service
